@@ -1,47 +1,24 @@
 # workflow-sdk
 
-TypeScript Agent & Workflow SDK with dual execution kernels:
-1. **Antigravity kernel** (`engine: "antigravity"`, default) — aligns with `google-antigravity` Python SDK via an isolated `uv` stdio JSON-RPC bridge.
-2. **Pure-TS kernel** (`engine: "ts"`) — lightweight OpenAI-compatible runtime powered by Vercel AI SDK (`ai` + `@ai-sdk/openai`), without OS-level sandboxing.
+TypeScript Agent & Workflow SDK with dual execution kernels: Antigravity (`engine: "antigravity"`, default) and pure-TS Vercel AI SDK (`engine: "ts"`).
+Docs: [README](README.md) · [Retrospective](Retrospective.md)
 
-## Repository Layout
+## Commands & Pitfalls
 
-- `src/`: TypeScript SDK source (`index.ts`, `agent.ts`, `config.ts`, `policy.ts`, `tools.ts`, `types.ts`, `engines/`).
-- `python/`: Bundled PEP 723 stdio bridge (`bridge.py`) invoked by the Antigravity kernel.
-- `tests/`: Vitest unit and integration suites (`*.test.ts`).
-- `.githooks/`: Local Git hooks (`pre-commit`, `pre-push`), activated via `bun run prepare`.
-- `.github/workflows/`: Native `base-ci` (`v2026.24`) quality workflow (`pipeline.yml` + `quality-slots.yml`), CI quality only (no automated CD workflow; local `npm publish` only).
+- Activate local hooks once with `bun run prepare` (`.githooks/`).
+- Run `bun run verify` for full local verification (`typecheck`, `lint`, `test:coverage`, `build`).
+- Manual live E2E requires local Magpie (`http://127.0.0.1:3425/v1`) to verify both `antigravity` and `ts` kernels end to end.
 
-## Quality System (`system1-quality 1.3.0` + `base-ci v2026.24`)
+## Invariants
 
-All checks run in check-only mode without mutating tracked files.
-
-```sh
-bun run typecheck       # S1: Types (tsc --noEmit)
-bun run lint            # S2: Lint (biome check --error-on-warnings .)
-bun run test:coverage   # L1: Unit (vitest run --coverage, 95% threshold)
-bun run build           # B1: Build (tsc -p tsconfig.build.json -> dist/)
-bun run verify          # Full local verification pipeline
-```
-
-| Slot | Stage | Command / Mechanism | Status |
-|---|---|---|---|
-| S1 Types | Pre-commit, CI | `tsc --noEmit` | enforced |
-| S2 Lint | Pre-commit, CI | `biome check --error-on-warnings .` | enforced |
-| S3 Workflow | CI | `actionlint` + pinned SHA check | enforced |
-| G1 Secrets | Pre-commit, CI | `gitleaks` (staged in pre-commit; repo in CI) | enforced |
-| G2 Dependencies | Pre-push, CI | `osv-scanner` (when installed) / CI `osv-scanner` | enforced |
-| B1 Build | Pre-push, CI | `bun run build` | enforced |
-| L1 Unit | Pre-commit, CI | `vitest run --coverage` (95% statements/branches/functions/lines) | enforced |
-| L2 Runtime | — | No platform runtime bindings required | N/A |
-| L3 Integration | — | Covered by `L1 Unit` Vitest suite (stub skipped in CI) | N/A |
-| L4 E2E | Manual | Live Magpie (`http://127.0.0.1:3425/v1`) dual-kernel verification | manual |
-| P1 Package | Pre-push, CI | `npm pack` + isolated consumer import/type smoke test (reuses `B1` artifact) | enforced |
-| Z1 Gate | CI | `quality / Z1: Gate` aggregating all required slots | enforced |
-
-## Conventions
-
-- Code, docstrings, comments, docs, and Git commits in English.
-- Keep functions small, pure where possible, and free of speculative abstractions.
+- Maintain parity across both kernels: `antigravity` (PEP 723 `python/bridge.py` via `uv` stdio JSON-RPC) and `ts` (`ai` + `@ai-sdk/openai`, no OS sandbox).
+- Published tarball must ship both `dist/` (ESM + `.d.ts`) and `python/` (`bridge.py`), verified by `P1 Package` consumer import smoke tests.
+- CI runs quality gates only (no automated CD workflow); releases use local `npm publish` only after verified CI.
 - Never commit secrets, credentials, `.local/` artifacts, `dist/`, or `coverage/`.
-- Commit atomically after verified changes; do not force-push `main`.
+
+## Quality Exceptions
+
+Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml)).
+
+- `L1 Unit` enforces 90% statements/functions/lines and 85% branches on `src/**/*.ts` excluding `src/index.ts` ([vitest.config.ts](vitest.config.ts)).
+- `L2 Runtime`: `N/A` (no runtime bindings); `L3 Integration`: `N/A` (in `L1 Unit` Vitest suite); `L4 E2E`: `manual` (live Magpie dual-kernel check).
