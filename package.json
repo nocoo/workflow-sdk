@@ -1,6 +1,6 @@
 {
   "name": "@nocoo/workflow-sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "TypeScript Workflow & Agent SDK with dual kernels: Antigravity (primary) and pure-TS Vercel AI SDK",
   "license": "MIT",
   "repository": {
