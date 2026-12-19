@@ -1,7 +1,9 @@
+import { describe, expect, it } from "bun:test";
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
-import { describe, expect, it } from "vitest";
+
 import { z } from "zod";
+
 import { AntigravityEngine } from "../src/engines/antigravity.js";
 import {
   Agent,

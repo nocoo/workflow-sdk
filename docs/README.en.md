@@ -84,10 +84,11 @@ bun run verify          # Run the full local verification pipeline
 ## Tests
 
 ```sh
-bun run typecheck       # tsc --noEmit
-bun run lint            # biome check --error-on-warnings .
-bun run test            # vitest run
-bun run test:coverage   # vitest run --coverage
+bun run typecheck       # bun check --no-script
+bun run lint            # bun lint --no-script --max-warnings=0
+bun run format          # bun fmt --check --no-script
+bun run test            # bun test
+bun run test:coverage   # bun test --coverage (text + lcov)
 ```
 
 ## Stack
@@ -97,7 +98,7 @@ bun run test:coverage   # vitest run --coverage
 | TypeScript / Zod | Typed agent, tool, policy, and structured-output contracts |
 | Antigravity Bridge (Python / `uv`) | Primary execution kernel over stdio NDJSON with built-in tools and sandboxing |
 | Vercel AI SDK (`ai` + `@ai-sdk/openai`) | Zero-binary pure-TS OpenAI-compatible execution kernel |
-| Vitest / Biome | Unit tests, coverage, and static linting |
+| Bun 1.5 native toolchain | Typechecking, linting, formatting, unit tests, coverage, and `.d.ts` build |
 
 ## Documentation
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { type JsonSchema, type SchemaLike, ToolExecutionError } from "./types.js";
 
 export interface ToolDefinition<TInput = unknown, TOutput = unknown> {

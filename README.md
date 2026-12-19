@@ -84,10 +84,11 @@ bun run verify          # 运行完整本地检查流水线
 ## 测试
 
 ```sh
-bun run typecheck       # tsc --noEmit
-bun run lint            # biome check --error-on-warnings .
-bun run test            # vitest run
-bun run test:coverage   # vitest run --coverage
+bun run typecheck       # bun check --no-script
+bun run lint            # bun lint --no-script --max-warnings=0
+bun run format          # bun fmt --check --no-script
+bun run test            # bun test
+bun run test:coverage   # bun test --coverage (text + lcov)
 ```
 
 ## 技术栈
@@ -97,7 +98,7 @@ bun run test:coverage   # vitest run --coverage
 | TypeScript / Zod | 强类型 Agent、工具、策略与结构化输出契约 |
 | Antigravity Bridge（Python / `uv`） | 默认执行内核，通过 stdio NDJSON 桥接内置工具与沙箱 |
 | Vercel AI SDK（`ai` + `@ai-sdk/openai`） | 零外部二进制依赖的纯 TS OpenAI 兼容执行内核 |
-| Vitest / Biome | 单元测试、覆盖率与静态代码检查 |
+| Bun 1.5 原生工具链 | 类型检查、Lint、格式化、单元测试、覆盖率与 `.d.ts` 构建 |
 
 ## 文档
 

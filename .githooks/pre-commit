@@ -5,8 +5,14 @@ command -v git >/dev/null 2>&1 || { echo "pre-commit: git is required" >&2; exit
 command -v bun >/dev/null 2>&1 || { echo "pre-commit: bun is required" >&2; exit 1; }
 command -v gitleaks >/dev/null 2>&1 || { echo "pre-commit: gitleaks is required" >&2; exit 1; }
 
+echo "[pre-commit] S2: Format staged files"
+bun fmt --staged --no-script
+
+echo "[pre-commit] S2: Lint staged files"
+bun lint --staged --no-script --max-warnings=0
+
 echo "[pre-commit] G1: Secrets scan (staged)"
-gitleaks protect --staged --no-banner --redact
+gitleaks git --staged --no-banner --redact
 
 repo=$(git rev-parse --show-toplevel)
 snapshot=""
@@ -47,7 +53,7 @@ trap 'exit 143' TERM
 trap 'exit 129' HUP
 
 snapshot=$(mktemp -d "${TMPDIR:-/tmp}/workflow-sdk-index-XXXXXX")
-git checkout-index --all --prefix="$snapshot/"
+git checkout-index --all --force --prefix="$snapshot/"
 
 if [ ! -d "$repo/node_modules" ]; then
   echo "pre-commit: node_modules is required — run 'bun install --frozen-lockfile'" >&2
@@ -80,14 +86,12 @@ timeout_sec=${WORKFLOW_SDK_L1_TIMEOUT_SEC:-60}
 logs_dir="$snapshot/.hook-logs"
 mkdir -p "$logs_dir"
 
-bun run typecheck >"$logs_dir/s1.log" 2>&1 &
+bun check --no-script --cwd "$snapshot" >"$logs_dir/s1.log" 2>&1 &
 s1_pid=$!
-bun run lint >"$logs_dir/s2.log" 2>&1 &
-s2_pid=$!
 bun run test:coverage >"$logs_dir/l1.log" 2>&1 &
 l1_pid=$!
 
-lane_pids="$s1_pid $s2_pid $l1_pid"
+lane_pids="$s1_pid $l1_pid"
 
 if [ "$timeout_sec" -gt 0 ] 2>/dev/null; then
   parent_pid=$$
@@ -101,7 +105,6 @@ fi
 
 set +e
 wait "$s1_pid"; s1_rc=$?
-wait "$s2_pid"; s2_rc=$?
 wait "$l1_pid"; l1_rc=$?
 set -e
 lane_pids=""
@@ -112,13 +115,13 @@ if [ -n "$watchdog_pid" ]; then
   watchdog_pid=""
 fi
 
-for lane in s1 s2 l1; do
+for lane in s1 l1; do
   cat "$logs_dir/${lane}.log"
 done
 
-if [ "$s1_rc" -ne 0 ] || [ "$s2_rc" -ne 0 ] || [ "$l1_rc" -ne 0 ]; then
-  echo "pre-commit: failed (s1=$s1_rc s2=$s2_rc l1=$l1_rc)" >&2
+if [ "$s1_rc" -ne 0 ] || [ "$l1_rc" -ne 0 ]; then
+  echo "pre-commit: failed (s1=$s1_rc l1=$l1_rc)" >&2
   exit 1
 fi
 
-echo "[pre-commit] OK: S1 + S2 + L1 passed on staged index snapshot"
+echo "[pre-commit] OK: S2 + G1 + S1 + L1 passed on staged index snapshot"

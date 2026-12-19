@@ -1,8 +1,10 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+
 import { createOpenAI } from "@ai-sdk/openai";
-import { generateText, type ModelMessage, stepCountIs, type ToolSet, tool } from "ai";
+import { generateText, type ModelMessage, stepCountIs, tool, type ToolSet } from "ai";
 import { z } from "zod";
+
 import { type BaseAgentConfig, LocalAgentConfig, LocalOpenAIAgentConfig } from "../config.js";
 import { policy } from "../policy.js";
 import { toJsonSchema, validateWithSchema } from "../tools.js";

@@ -1,5 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
+
 import { z } from "zod";
+
 import {
   Agent,
   AntigravityEngine,
@@ -10,8 +12,8 @@ import {
   LocalAgentConfig,
   LocalOpenAIAgentConfig,
   policy,
-  ToolExecutionError,
   toJsonSchema,
+  ToolExecutionError,
   UnsupportedCapabilityError,
   validateWithSchema,
 } from "../src/index.js";

@@ -30,18 +30,21 @@
     "README.md",
     "LICENSE"
   ],
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=22.0.0"
   },
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks || true",
-    "typecheck": "tsc --noEmit",
-    "lint": "biome check --error-on-warnings .",
-    "lint:fix": "biome check --write .",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "build": "rm -rf dist && tsc -p tsconfig.build.json",
-    "verify": "bun run typecheck && bun run lint && bun run test:coverage && bun run build"
+    "typecheck": "bun check --no-script",
+    "lint": "bun lint --no-script --max-warnings=0",
+    "lint:fix": "bun lint --no-script --fix",
+    "format": "bun fmt --check --no-script",
+    "format:write": "bun fmt --no-script",
+    "check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun check --no-script",
+    "test": "bun test",
+    "test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage",
+    "build": "rm -rf dist && bun build --no-bundle --dts --target=node --root=src --outdir=dist src/*.ts src/engines/*.ts",
+    "verify": "bun run check && bun run test:coverage && bun run build"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.116",
@@ -49,10 +52,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "@types/node": "^26.6.11",
-    "@vitest/coverage-v8": "^5.1.2",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "@types/bun": "1.5.0",
+    "@types/node": "^26.6.11"
   }
 }
