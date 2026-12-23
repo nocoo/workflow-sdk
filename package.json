@@ -47,7 +47,7 @@
     "verify": "bun run check && bun run test:coverage && bun run build"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.116",
+    "@ai-sdk/openai": "^4.0.144",
     "ai": "^7.0.171",
     "zod": "^4.6.7"
   },
